@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdfcfb">
+<meta name="robots" content="noindex">
+<title>دفتر المصروفات</title>
+<style>
+:root{
+  --ds-page:#fdfcfb; --ds-ink:#3a2b29; --ds-ink-2:#82706f; --ds-ink-4:#b6aaa7;
+  --ds-hairline:#e2dcd9; --ds-teal:#3f7f70; --ds-red:#b3362f; --ds-red-border:#e0b4ae;
+  --ds-success-wash:#e3eeeb;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--ds-page);color:var(--ds-ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;-webkit-text-size-adjust:100%}
+bdi{unicode-bidi:isolate}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 48px}
+@media(min-width:900px){.wrap{max-width:1040px;padding:48px 32px 64px}}
+
+/* header */
+.ds-header{display:grid;gap:10px}
+.ds-title{margin:0;font-size:32px;font-weight:600;line-height:1.15;letter-spacing:-.2px}
+@media(min-width:900px){.ds-title{font-size:38px}}
+.ds-fact{margin:0;font-size:13px;color:var(--ds-ink-2)}
+.ds-intro{margin:0;font-size:16px;line-height:1.6;color:var(--ds-ink)}
+
+/* callout */
+.ds-callout{display:grid;gap:6px;margin:0;padding:14px 16px;border-radius:6px;background:#f3efec;border:1px solid var(--ds-hairline)}
+.ds-callout-title{margin:0;font-size:14px;font-weight:600}
+.ds-callout p{margin:0;font-size:13px;line-height:1.6;color:var(--ds-ink-2)}
+
+/* layout */
+.xp-app{display:grid;gap:44px;margin-top:22px}
+.xp-cols{display:grid;gap:44px;align-items:start}
+.xp-col{display:grid;gap:44px;align-content:start}
+@media(min-width:900px){.xp-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 48px}}
+
+/* groups */
+.ds-group{display:grid;gap:8px}
+.ds-group-label{margin:0;font-size:15px;font-weight:700;letter-spacing:.2px}
+.ds-caption{margin:0;font-size:13px;color:var(--ds-ink-2)}
+.ds-paragraph{margin:0;font-size:14px;line-height:1.7;color:var(--ds-ink)}
+.ds-closing{margin:0;font-size:12px;line-height:1.7;color:var(--ds-ink-2);border-top:1px solid var(--ds-hairline);padding-top:16px}
+
+/* stats */
+.xp-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-block:6px 0}
+.xp-stat{display:grid;gap:4px;padding:12px;border:1px solid var(--ds-hairline);border-radius:6px;background:#fff}
+.xp-stat-label{font-size:12px;color:var(--ds-ink-2)}
+.xp-stat-value{font-size:20px;font-weight:600;line-height:1.2}
+.xp-unit{font-size:12px;font-weight:400;color:var(--ds-ink-2)}
+
+/* month nav + left */
+.xp-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block:6px 0}
+.xp-nav-btn{white-space:nowrap;min-height:44px;padding:0 12px;border:1px solid var(--ds-hairline);border-radius:6px;background:transparent;color:var(--ds-ink-2);font-family:inherit;font-size:13px;cursor:pointer}
+.xp-nav-btn:disabled{color:var(--ds-ink-4);cursor:default}
+.xp-nav-label{font-size:15px;font-weight:600;white-space:nowrap}
+.xp-left{display:grid;gap:4px;margin-block:6px;padding:16px;border:1px solid var(--ds-hairline);border-radius:6px;background:#fff}
+.xp-left-label{font-size:12px;color:var(--ds-ink-2)}
+.xp-left-value{font-size:30px;font-weight:600;line-height:1.15;color:var(--ds-teal)}
+.xp-left.is-negative .xp-left-value{color:var(--ds-red)}
+.xp-left-note{font-size:12px;color:var(--ds-ink-2)}
+
+/* form */
+.xp-form{display:grid;gap:12px;margin-block:6px 0}
+.xp-kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.xp-kind{min-height:48px;border:1px solid var(--ds-hairline);border-radius:6px;background:transparent;color:var(--ds-ink-2);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.xp-kind.is-on{border-color:var(--ds-teal);background:var(--ds-success-wash);color:var(--ds-ink)}
+.xp-field{display:grid;gap:6px}
+.xp-field-label{font-size:12px;color:var(--ds-ink-2)}
+.xp-input{box-sizing:border-box;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--ds-hairline);border-radius:6px;background:#fff;color:var(--ds-ink);font-family:inherit;font-size:16px}
+.xp-input:focus-visible{outline:2px solid var(--ds-teal);outline-offset:1px}
+.xp-amount{min-height:60px;font-size:26px;font-weight:600;text-align:center}
+.xp-json{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.5;resize:vertical}
+.xp-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.xp-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 8px;border:1px solid var(--ds-hairline);border-radius:6px;background:transparent;color:var(--ds-ink);font-family:inherit;font-size:13px;cursor:pointer}
+.xp-chip.is-on{border-color:var(--ds-teal);background:var(--ds-success-wash);font-weight:600}
+.xp-save{width:100%;min-height:52px;border:0;border-radius:6px;background:#4d3533;color:#fff;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.xp-save:disabled{background:var(--ds-ink-4);cursor:default}
+.xp-save.is-compact{min-height:44px;font-size:14px}
+.xp-btn{min-height:44px;padding:0 14px;border:1px solid var(--ds-hairline);border-radius:6px;background:transparent;color:var(--ds-ink);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.xp-btn.is-danger{border-color:var(--ds-red-border);color:var(--ds-red)}
+.xp-btn:disabled{color:var(--ds-ink-4);border-color:var(--ds-hairline);cursor:default}
+.xp-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.xp-err{margin:0;color:var(--ds-red);font-size:13px}
+.xp-ok{margin:0;color:var(--ds-ink-2);font-size:13px}
+
+/* list */
+.xp-list{list-style:none;margin:6px 0 0;padding:0}
+.xp-item{border-bottom:1px solid var(--ds-hairline)}
+.xp-item-row{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 0;border:0;background:transparent;color:inherit;font-family:inherit;text-align:start;cursor:pointer}
+.xp-item-icon{width:26px;flex:none;text-align:center;font-size:16px}
+.xp-item-main{display:grid;gap:2px;flex:1;min-width:0}
+.xp-item-cat{font-size:14px;font-weight:600}
+.xp-item-note{overflow:hidden;font-size:12px;color:var(--ds-ink-2);text-overflow:ellipsis;white-space:nowrap}
+.xp-item-amt{flex:none;font-size:15px;font-weight:600;white-space:nowrap}
+.xp-item-amt.is-in{color:var(--ds-teal)}
+.xp-editor{display:grid;gap:10px;padding:4px 0 16px}
+.xp-date{font-size:16px;color-scheme:light}
+
+/* chart */
+.xp-chart{display:grid;gap:12px;margin-top:6px}
+.xp-bar-row{display:grid;gap:6px}
+.xp-bar-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px}
+.xp-bar-label{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.xp-bar-value{color:var(--ds-ink-2);white-space:nowrap}
+.xp-bar-track{height:8px;border-radius:99px;background:#efece9;overflow:hidden}
+.xp-bar-fill{height:100%;border-radius:99px;background:var(--ds-teal)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="xp-app">
+  <header class="ds-header">
+    <h1 class="ds-title">دفتر المصروفات</h1>
+    <p class="ds-fact" id="fact"></p>
+    <p class="ds-intro">سجل كل داخل وخارج في ثانية، وشوف فاضل معاك كام في الشهر.</p>
+  </header>
+
+  <div class="ds-callout" id="unsaved" hidden>
+    <p class="ds-callout-title">الحفظ مقفول في المتصفح ده</p>
+    <p>الحركات هنا بتفضل لحد ما تقفل الصفحة وبس. لو المتصفح في وضع خاص، افتح الصفحة في وضع عادي عشان تتحفظ، أو انسخ نسخة احتياطية قبل ما تقفل.</p>
+  </div>
+
+  <div class="xp-cols">
+    <div class="xp-col">
+      <section class="ds-group">
+        <h2 class="ds-group-label">النهاردة</h2>
+        <div class="xp-stats">
+          <div class="xp-stat"><span class="xp-stat-label">صرفت النهاردة</span><span class="xp-stat-value"><bdi id="today-out">0</bdi> <span class="xp-unit">ج.م</span></span></div>
+          <div class="xp-stat"><span class="xp-stat-label">دخل النهاردة</span><span class="xp-stat-value"><bdi id="today-in">0</bdi> <span class="xp-unit">ج.م</span></span></div>
+        </div>
+        <p class="ds-caption" id="today-empty">لسه مفيش حركة النهاردة.</p>
+      </section>
+
+      <section class="ds-group">
+        <h2 class="ds-group-label">الشهر</h2>
+        <div class="xp-nav">
+          <button type="button" class="xp-nav-btn" id="prev">السابق</button>
+          <span class="xp-nav-label" id="month-label"></span>
+          <button type="button" class="xp-nav-btn" id="next">التالي</button>
+        </div>
+        <div class="xp-left" id="left-box">
+          <span class="xp-left-label">فاضل من الشهر</span>
+          <span class="xp-left-value"><bdi id="left-value">0</bdi> <span class="xp-unit">ج.م</span></span>
+          <span class="xp-left-note" id="left-note"></span>
+        </div>
+        <div class="xp-stats">
+          <div class="xp-stat"><span class="xp-stat-label">دخل الشهر</span><span class="xp-stat-value"><bdi id="month-in">0</bdi> <span class="xp-unit">ج.م</span></span></div>
+          <div class="xp-stat"><span class="xp-stat-label">صرفت الشهر</span><span class="xp-stat-value"><bdi id="month-out">0</bdi> <span class="xp-unit">ج.م</span></span></div>
+        </div>
+      </section>
+
+      <section class="ds-group">
+        <h2 class="ds-group-label">سجل حركة</h2>
+        <div class="xp-form">
+          <div class="xp-kinds" role="group" aria-label="نوع الحركة">
+            <button type="button" class="xp-kind is-on" id="kind-out" aria-pressed="true">مصروف</button>
+            <button type="button" class="xp-kind" id="kind-in" aria-pressed="false">دخل</button>
+          </div>
+          <label class="xp-field">
+            <span class="xp-field-label">المبلغ بالجنيه</span>
+            <input id="amount" class="xp-input xp-amount" type="text" inputmode="decimal" dir="ltr" placeholder="0" autocomplete="off">
+          </label>
+          <div class="xp-chips" id="chips" role="group" aria-label="نوع الحركة"></div>
+          <label class="xp-field">
+            <span class="xp-field-label">ملاحظة (اختياري)</span>
+            <input id="note" class="xp-input" type="text" placeholder="مثلاً: غدا مع الشباب" autocomplete="off">
+          </label>
+          <label class="xp-field">
+            <span class="xp-field-label">التاريخ</span>
+            <input id="day" class="xp-input xp-date" type="date" dir="ltr">
+          </label>
+          <p class="xp-err" id="error" role="status" hidden></p>
+          <button type="button" class="xp-save" id="save">سجل المصروف</button>
+          <p class="xp-ok" id="flash" role="status" hidden></p>
+          <p class="xp-ok" id="saved-line" role="status" hidden>محفوظ على جهازك</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="xp-col">
+      <section class="ds-group">
+        <h2 class="ds-group-label">آخر الحركات</h2>
+        <div id="list-wrap"></div>
+      </section>
+
+      <section class="ds-group">
+        <h2 class="ds-group-label">صرفت فين</h2>
+        <div id="chart-wrap"></div>
+      </section>
+
+      <section class="ds-group">
+        <h2 class="ds-group-label">نسخة احتياطية</h2>
+        <p class="ds-paragraph" id="backup-copy"></p>
+        <p class="ds-caption" id="backup-size"></p>
+        <div class="ds-callout" id="space-warn" hidden>
+          <p class="ds-callout-title">المساحة قربت تخلص</p>
+          <p>انسخ النسخة الاحتياطية دلوقتي، وبعدين امسح الحركات القديمة اللي مش محتاجها.</p>
+        </div>
+        <div class="xp-btns">
+          <button type="button" class="xp-btn" id="copy">انسخ نسخة احتياطية</button>
+          <button type="button" class="xp-btn" id="toggle-export" aria-expanded="false">اعرض النص</button>
+        </div>
+        <div id="export-wrap" hidden>
+          <label class="xp-field">
+            <span class="xp-field-label">نسختك</span>
+            <textarea id="export-text" class="xp-input xp-json" dir="ltr" rows="5" readonly></textarea>
+          </label>
+        </div>
+        <div class="xp-btns">
+          <button type="button" class="xp-btn" id="toggle-import" aria-expanded="false">عندي نسخة أرجعها</button>
+        </div>
+        <div id="import-wrap" hidden>
+          <label class="xp-field">
+            <span class="xp-field-label">ارجع من نسخة</span>
+            <textarea id="restore-text" class="xp-input xp-json" dir="ltr" rows="3" placeholder="الصق النسخة هنا"></textarea>
+          </label>
+          <p class="xp-err" id="restore-error" role="status" hidden></p>
+          <div class="xp-btns"><button type="button" class="xp-btn" id="restore" disabled>استرجع</button></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <p class="ds-closing" id="closing">البيانات دي على جهازك بس، ومفيش حساب ولا إعلانات ولا تتبع. افتح الصفحة من نفس المتصفح عشان تلاقي حركاتك.</p>
+</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var OUT_CATS = [
+    { name: 'أكل', icon: '🍽️' }, { name: 'مواصلات', icon: '🚌' }, { name: 'فواتير', icon: '💡' },
+    { name: 'بيت', icon: '🏠' }, { name: 'صحة', icon: '💊' }, { name: 'تعليم', icon: '📚' },
+    { name: 'ترفيه', icon: '🎬' }, { name: 'ملابس', icon: '👕' }, { name: 'دين', icon: '🤝' },
+    { name: 'تاني', icon: '✳️' }
+  ];
+  var IN_CATS = [
+    { name: 'شغل', icon: '💼' }, { name: 'فريلانس', icon: '💻' }, { name: 'تحويل', icon: '⬇️' }, { name: 'تاني', icon: '✳️' }
+  ];
+  var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var DAYS = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+  var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  var STORE = 'ledger.v2';
+
+  function isoOf(d) {
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+  function dateOf(iso) {
+    var p = iso.split('-').map(Number);
+    return new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+  }
+  function money(piasters) {
+    var v = piasters / 100;
+    if (Number.isInteger(v)) return v.toLocaleString('en-US');
+    return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function plainAmount(piasters) {
+    var v = piasters / 100;
+    return Number.isInteger(v) ? String(v) : v.toFixed(2);
+  }
+  function parseAmount(input) {
+    var text = String(input).trim();
+    text = text.replace(/[٠-٩]/g, function (d) { return String(AR_DIGITS.indexOf(d)); });
+    text = text.replace(/[،,٫]/g, '.').replace(/\s/g, '');
+    if (!/^\d*\.?\d*$/.test(text) || text === '' || text === '.') return null;
+    var value = Number(text);
+    if (!isFinite(value) || value <= 0) return null;
+    var piasters = Math.round(value * 100);
+    if (piasters <= 0 || piasters > 100000000) return null;
+    return piasters;
+  }
+  function dayLabel(iso, todayIso) {
+    if (iso === todayIso) return 'النهاردة';
+    var diff = Math.round((dateOf(todayIso).getTime() - dateOf(iso).getTime()) / 86400000);
+    if (diff === 1) return 'امبارح';
+    var d = dateOf(iso);
+    return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+  }
+  function monthLabel(key) {
+    var p = key.split('-').map(Number);
+    return MONTHS[(p[1] || 1) - 1] + ' ' + p[0];
+  }
+  function shiftMonth(key, delta) {
+    var p = key.split('-').map(Number);
+    return isoOf(new Date(p[0], (p[1] || 1) - 1 + delta, 1)).slice(0, 7);
+  }
+  function catsFor(kind) { return kind === 'out' ? OUT_CATS : IN_CATS; }
+  function iconOf(name) {
+    var all = OUT_CATS.concat(IN_CATS);
+    for (var i = 0; i < all.length; i++) if (all[i].name === name) return all[i].icon;
+    return '✳️';
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function validEntry(item) {
+    if (!item || typeof item.d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(item.d)) return null;
+    if (typeof item.a !== 'number' || !isFinite(item.a) || item.a <= 0) return null;
+    if (item.k !== 'out' && item.k !== 'in') return null;
+    return {
+      id: (typeof item.id === 'string' && item.id) ? item.id : newId(),
+      d: item.d,
+      k: item.k,
+      c: (typeof item.c === 'string' && item.c) ? item.c : 'تاني',
+      a: Math.round(item.a),
+      n: typeof item.n === 'string' ? item.n : ''
+    };
+  }
+  function newId() { return String(Date.now()) + '-' + Math.random().toString(36).slice(2, 7); }
+
+  /* ---- storage ---- */
+  var storageOk = true;
+  try {
+    localStorage.setItem('__probe', '1');
+    localStorage.removeItem('__probe');
+  } catch (e) { storageOk = false; }
+
+  function loadLedger() {
+    if (!storageOk) return { v: 2, e: [] };
+    try {
+      var raw = localStorage.getItem(STORE);
+      if (!raw) return { v: 2, e: [] };
+      var parsed = JSON.parse(raw);
+      var list = (parsed && Array.isArray(parsed.e)) ? parsed.e : [];
+      return { v: 2, e: list.map(validEntry).filter(Boolean) };
+    } catch (e) { return { v: 2, e: [] }; }
+  }
+  function saveLedger(ledger) {
+    if (!storageOk) return;
+    try { localStorage.setItem(STORE, JSON.stringify(ledger)); } catch (e) { /* quota */ }
+  }
+
+  /* ---- state ---- */
+  var today = isoOf(new Date());
+  var thisMonth = today.slice(0, 7);
+  var ledger = loadLedger();
+  var state = {
+    month: thisMonth,
+    kind: 'out',
+    cat: OUT_CATS[0].name,
+    openId: '',
+    askRestore: false,
+    askDelete: '',
+    showExport: false,
+    showImport: false
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var entries = function () { return ledger.e; };
+
+  function sum(list, which) {
+    return list.reduce(function (t, e) { return t + (e.k === which ? e.a : 0); }, 0);
+  }
+
+  /* ---- chips ---- */
+  function renderChips() {
+    var box = $('chips');
+    box.innerHTML = '';
+    catsFor(state.kind).forEach(function (cat) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'xp-chip' + (state.cat === cat.name ? ' is-on' : '');
+      b.setAttribute('aria-pressed', state.cat === cat.name ? 'true' : 'false');
+      b.innerHTML = '<span aria-hidden="true">' + cat.icon + '</span> ' + esc(cat.name);
+      b.addEventListener('click', function () {
+        state.cat = cat.name;
+        renderChips();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function setKind(kind) {
+    state.kind = kind;
+    state.cat = catsFor(kind)[0].name;
+    $('kind-out').className = 'xp-kind' + (kind === 'out' ? ' is-on' : '');
+    $('kind-in').className = 'xp-kind' + (kind === 'in' ? ' is-on' : '');
+    $('kind-out').setAttribute('aria-pressed', kind === 'out' ? 'true' : 'false');
+    $('kind-in').setAttribute('aria-pressed', kind === 'in' ? 'true' : 'false');
+    $('save').textContent = kind === 'out' ? 'سجل المصروف' : 'سجل الدخل';
+    showError('');
+    renderChips();
+  }
+
+  function showError(msg) {
+    var el = $('error');
+    el.textContent = msg;
+    el.hidden = !msg;
+  }
+  function showFlash(msg) {
+    var el = $('flash');
+    el.textContent = msg;
+    el.hidden = !msg;
+    if (msg) {
+      clearTimeout(showFlash.timer);
+      showFlash.timer = setTimeout(function () { showFlash(''); }, 4000);
+    }
+  }
+
+  /* ---- list ---- */
+  function renderList() {
+    var inMonth = entries().filter(function (e) { return e.d.slice(0, 7) === state.month; });
+    inMonth.sort(function (a, b) {
+      if (a.d !== b.d) return a.d < b.d ? 1 : -1;
+      return a.id < b.id ? 1 : -1;
+    });
+    var wrap = $('list-wrap');
+    if (inMonth.length === 0) {
+      wrap.innerHTML = '<p class="ds-caption">مفيش حركات في ' + esc(monthLabel(state.month)) + '. ابدأ من فوق.</p>';
+      return;
+    }
+    var ul = document.createElement('ul');
+    ul.className = 'xp-list';
+    inMonth.forEach(function (entry) {
+      var li = document.createElement('li');
+      li.className = 'xp-item';
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'xp-item-row';
+      row.setAttribute('aria-expanded', state.openId === entry.id ? 'true' : 'false');
+      row.innerHTML =
+        '<span class="xp-item-icon" aria-hidden="true">' + iconOf(entry.c) + '</span>' +
+        '<span class="xp-item-main">' +
+          '<span class="xp-item-cat">' + esc(entry.c) + '</span>' +
+          '<span class="xp-item-note">' + esc(dayLabel(entry.d, today) + (entry.n ? ' · ' + entry.n : '')) + '</span>' +
+        '</span>' +
+        '<span class="xp-item-amt' + (entry.k === 'in' ? ' is-in' : '') + '"><bdi>' +
+          (entry.k === 'in' ? '+' : '−') + money(entry.a) + '</bdi> <span class="xp-unit">ج.م</span></span>';
+      row.addEventListener('click', function () {
+        state.openId = state.openId === entry.id ? '' : entry.id;
+        state.askDelete = '';
+        renderList();
+      });
+      li.appendChild(row);
+      if (state.openId === entry.id) li.appendChild(buildEditor(entry));
+      ul.appendChild(li);
+    });
+    wrap.innerHTML = '';
+    wrap.appendChild(ul);
+  }
+
+  function buildEditor(entry) {
+    var box = document.createElement('div');
+    box.className = 'xp-editor';
+
+    var amountField = field('المبلغ بالجنيه');
+    var amountInput = document.createElement('input');
+    amountInput.className = 'xp-input xp-amount';
+    amountInput.type = 'text';
+    amountInput.inputMode = 'decimal';
+    amountInput.dir = 'ltr';
+    amountInput.value = plainAmount(entry.a);
+    amountField.appendChild(amountInput);
+    box.appendChild(amountField);
+
+    var chips = document.createElement('div');
+    chips.className = 'xp-chips';
+    var editCat = entry.c;
+    catsFor(entry.k).forEach(function (cat) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'xp-chip' + (editCat === cat.name ? ' is-on' : '');
+      b.setAttribute('aria-pressed', editCat === cat.name ? 'true' : 'false');
+      b.innerHTML = '<span aria-hidden="true">' + cat.icon + '</span> ' + esc(cat.name);
+      b.addEventListener('click', function () {
+        editCat = cat.name;
+        Array.prototype.forEach.call(chips.children, function (child) {
+          child.className = 'xp-chip';
+          child.setAttribute('aria-pressed', 'false');
+        });
+        b.className = 'xp-chip is-on';
+        b.setAttribute('aria-pressed', 'true');
+      });
+      chips.appendChild(b);
+    });
+    box.appendChild(chips);
+
+    var noteField = field('ملاحظة');
+    var noteInput = document.createElement('input');
+    noteInput.className = 'xp-input';
+    noteInput.type = 'text';
+    noteInput.placeholder = 'اختياري';
+    noteInput.value = entry.n;
+    noteField.appendChild(noteInput);
+    box.appendChild(noteField);
+
+    var dayField = field('التاريخ');
+    var dayInput = document.createElement('input');
+    dayInput.className = 'xp-input xp-date';
+    dayInput.type = 'date';
+    dayInput.dir = 'ltr';
+    dayInput.max = today;
+    dayInput.value = entry.d;
+    dayField.appendChild(dayInput);
+    box.appendChild(dayField);
+
+    var err = document.createElement('p');
+    err.className = 'xp-err';
+    err.setAttribute('role', 'status');
+    err.hidden = true;
+    box.appendChild(err);
+
+    var btns = document.createElement('div');
+    btns.className = 'xp-btns';
+    var saveBtn = document.createElement('button');
+    saveBtn.type = 'button';
+    saveBtn.className = 'xp-save is-compact';
+    saveBtn.textContent = 'احفظ التعديل';
+    saveBtn.addEventListener('click', function () {
+      var piasters = parseAmount(amountInput.value);
+      if (piasters === null) { err.textContent = 'اكتب مبلغ صح، أكبر من صفر.'; err.hidden = false; return; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dayInput.value)) { err.textContent = 'التاريخ مش صح.'; err.hidden = false; return; }
+      ledger.e = entries().map(function (e) {
+        return e.id === entry.id
+          ? { id: e.id, d: dayInput.value, k: e.k, c: editCat, a: piasters, n: noteInput.value.trim() }
+          : e;
+      });
+      saveLedger(ledger);
+      state.openId = '';
+      state.askDelete = '';
+      showFlash('');
+      renderAll();
+    });
+    var cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'xp-btn';
+    cancelBtn.textContent = 'إلغاء';
+    cancelBtn.addEventListener('click', function () {
+      state.openId = '';
+      state.askDelete = '';
+      renderList();
+    });
+    btns.appendChild(saveBtn);
+    btns.appendChild(cancelBtn);
+    box.appendChild(btns);
+
+    var delBtns = document.createElement('div');
+    delBtns.className = 'xp-btns';
+    if (state.askDelete === entry.id) {
+      var yes = document.createElement('button');
+      yes.type = 'button';
+      yes.className = 'xp-btn is-danger';
+      yes.textContent = 'أيوه، امسحها';
+      yes.addEventListener('click', function () {
+        ledger.e = entries().filter(function (e) { return e.id !== entry.id; });
+        saveLedger(ledger);
+        state.openId = '';
+        state.askDelete = '';
+        showFlash('');
+        renderAll();
+      });
+      var no = document.createElement('button');
+      no.type = 'button';
+      no.className = 'xp-btn';
+      no.textContent = 'لأ';
+      no.addEventListener('click', function () { state.askDelete = ''; renderList(); });
+      delBtns.appendChild(yes);
+      delBtns.appendChild(no);
+    } else {
+      var ask = document.createElement('button');
+      ask.type = 'button';
+      ask.className = 'xp-btn is-danger';
+      ask.textContent = 'امسح الحركة';
+      ask.addEventListener('click', function () { state.askDelete = entry.id; renderList(); });
+      delBtns.appendChild(ask);
+    }
+    box.appendChild(delBtns);
+    return box;
+  }
+
+  function field(label) {
+    var wrap = document.createElement('label');
+    wrap.className = 'xp-field';
+    var span = document.createElement('span');
+    span.className = 'xp-field-label';
+    span.textContent = label;
+    wrap.appendChild(span);
+    return wrap;
+  }
+
+  /* ---- chart ---- */
+  function renderChart() {
+    var inMonth = entries().filter(function (e) { return e.d.slice(0, 7) === state.month && e.k === 'out'; });
+    var spent = sum(inMonth, 'out');
+    var totals = {};
+    inMonth.forEach(function (e) { totals[e.c] = (totals[e.c] || 0) + e.a; });
+    var rows = Object.keys(totals).map(function (name) { return { name: name, value: totals[name] }; })
+      .filter(function (r) { return r.value > 0; })
+      .sort(function (a, b) { return b.value - a.value; });
+    var wrap = $('chart-wrap');
+    if (rows.length === 0) {
+      wrap.innerHTML = '<p class="ds-caption">مفيش مصاريف في ' + esc(monthLabel(state.month)) + ' لسه.</p>';
+      return;
+    }
+    var max = rows[0].value;
+    wrap.innerHTML = '<div class="xp-chart" role="img" aria-label="' + esc('مصروف ' + monthLabel(state.month) + ' حسب النوع') + '">' +
+      rows.map(function (row) {
+        var pct = Math.round((row.value / spent) * 100);
+        return '<div class="xp-bar-row">' +
+          '<div class="xp-bar-head">' +
+            '<span class="xp-bar-label"><span aria-hidden="true">' + iconOf(row.name) + '</span> ' + esc(row.name) + '</span>' +
+            '<span class="xp-bar-value"><bdi>' + money(row.value) + '</bdi> ج.م · ' + pct + '%</span>' +
+          '</div>' +
+          '<div class="xp-bar-track"><div class="xp-bar-fill" style="width:' + Math.max(4, Math.round((row.value / max) * 100)) + '%"></div></div>' +
+        '</div>';
+      }).join('') + '</div>';
+  }
+
+  /* ---- summary ---- */
+  function renderSummary() {
+    var inMonth = entries().filter(function (e) { return e.d.slice(0, 7) === state.month; });
+    var spentMonth = sum(inMonth, 'out');
+    var cameMonth = sum(inMonth, 'in');
+    var left = cameMonth - spentMonth;
+    var todayEntries = entries().filter(function (e) { return e.d === today; });
+
+    $('fact').textContent = monthLabel(state.month) + ' · ' + money(spentMonth) + ' ج.م';
+    $('today-out').textContent = money(sum(todayEntries, 'out'));
+    $('today-in').textContent = money(sum(todayEntries, 'in'));
+    $('today-empty').hidden = todayEntries.length > 0;
+    $('month-label').textContent = monthLabel(state.month);
+    $('next').disabled = state.month >= thisMonth;
+    $('left-box').className = 'xp-left' + (left < 0 ? ' is-negative' : '');
+    $('left-value').textContent = money(Math.abs(left));
+    $('left-note').textContent = left < 0
+      ? 'صرفت أكتر من اللي دخل'
+      : 'دخل ' + money(cameMonth) + ' وصرفت ' + money(spentMonth);
+    $('month-in').textContent = money(cameMonth);
+    $('month-out').textContent = money(spentMonth);
+
+    var json = JSON.stringify({ v: 2, e: entries() });
+    var bytes = new TextEncoder().encode(json).length;
+    $('backup-copy').textContent = storageOk
+      ? 'حركاتك محفوظة في المتصفح ده على جهازك. لو مسحت بيانات المتصفح أو غيّرت الموبايل، انسخ النص اللي تحت واحفظه، وارجعه هنا في أي وقت.'
+      : 'الحركات في الصفحة دي مش بتتحفظ. انسخ النص اللي تحت واحفظه بره الصفحة، وارجعه هنا في أي وقت.';
+    $('backup-size').textContent = entries().length + ' حركة · ' + (bytes / 1024).toFixed(1) + ' ك.ب من 16 ك.ب';
+    $('space-warn').hidden = bytes <= 13000;
+    $('export-text').value = json;
+    $('unsaved').hidden = storageOk;
+    $('saved-line').hidden = !storageOk;
+    $('closing').textContent = storageOk
+      ? 'البيانات دي على جهازك بس، ومفيش حساب ولا إعلانات ولا تتبع. افتح الصفحة من نفس المتصفح عشان تلاقي حركاتك.'
+      : 'الصفحة دي مش قادرة تحفظ في المتصفح ده. انسخ نسخة احتياطية قبل ما تقفل.';
+  }
+
+  function renderAll() {
+    renderSummary();
+    renderList();
+    renderChart();
+  }
+
+  /* ---- actions ---- */
+  function add() {
+    var piasters = parseAmount($('amount').value);
+    if (piasters === null) { showError('اكتب مبلغ صح، أكبر من صفر.'); return; }
+    var day = $('day').value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > today) {
+      showError('التاريخ مش صح. اختار يوم النهاردة أو قبله.');
+      return;
+    }
+    var entry = { id: newId(), d: day, k: state.kind, c: state.cat, a: piasters, n: $('note').value.trim() };
+    ledger.e = [entry].concat(entries());
+    saveLedger(ledger);
+    state.month = entry.d.slice(0, 7);
+    $('amount').value = '';
+    $('note').value = '';
+    $('day').value = today;
+    showError('');
+    showFlash((state.kind === 'out' ? 'اتسجل مصروف ' : 'اتسجل دخل ') + money(piasters) + ' ج.م');
+    renderAll();
+    $('amount').focus();
+  }
+
+  function readBackup(text) {
+    var parsed;
+    try { parsed = JSON.parse(text); } catch (e) { $('restore-error').textContent = 'النص ده مش نسخة صالحة.'; $('restore-error').hidden = false; return; }
+    if (!parsed || !Array.isArray(parsed.e)) { $('restore-error').textContent = 'النص ده مش نسخة صالحة.'; $('restore-error').hidden = false; return; }
+    var clean = parsed.e.map(validEntry).filter(Boolean);
+    if (clean.length === 0) { $('restore-error').textContent = 'مفيش حركات في النسخة دي.'; $('restore-error').hidden = false; return; }
+    ledger.e = clean;
+    saveLedger(ledger);
+    $('restore-text').value = '';
+    $('restore-error').hidden = true;
+    state.askRestore = false;
+    $('restore').textContent = 'استرجع';
+    $('restore').disabled = true;
+    showFlash('اترجع ' + clean.length + ' حركة');
+    renderAll();
+  }
+
+  function copyBackup() {
+    var text = JSON.stringify({ v: 2, e: entries() });
+    var done = function () { $('copy').textContent = 'تم النسخ'; setTimeout(function () { $('copy').textContent = 'انسخ نسخة احتياطية'; }, 2500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, done) {
+    state.showExport = true;
+    $('export-wrap').hidden = false;
+    $('toggle-export').textContent = 'اخفي النص';
+    var ta = $('export-text');
+    ta.value = text;
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) { /* manual */ }
+    done();
+  }
+
+  /* ---- wiring ---- */
+  $('kind-out').addEventListener('click', function () { setKind('out'); });
+  $('kind-in').addEventListener('click', function () { setKind('in'); });
+  $('save').addEventListener('click', add);
+  $('amount').addEventListener('input', function () { showError(''); showFlash(''); });
+  $('amount').addEventListener('keydown', function (e) { if (e.key === 'Enter') add(); });
+  $('note').addEventListener('keydown', function (e) { if (e.key === 'Enter') add(); });
+  $('day').addEventListener('change', function () { showError(''); });
+  $('prev').addEventListener('click', function () {
+    state.month = shiftMonth(state.month, -1);
+    state.openId = ''; state.askDelete = '';
+    showFlash('');
+    renderAll();
+  });
+  $('next').addEventListener('click', function () {
+    if (state.month >= thisMonth) return;
+    state.month = shiftMonth(state.month, 1);
+    state.openId = ''; state.askDelete = '';
+    showFlash('');
+    renderAll();
+  });
+  $('copy').addEventListener('click', copyBackup);
+  $('toggle-export').addEventListener('click', function () {
+    state.showExport = !state.showExport;
+    $('export-wrap').hidden = !state.showExport;
+    $('toggle-export').textContent = state.showExport ? 'اخفي النص' : 'اعرض النص';
+    $('toggle-export').setAttribute('aria-expanded', state.showExport ? 'true' : 'false');
+  });
+  $('toggle-import').addEventListener('click', function () {
+    state.showImport = !state.showImport;
+    state.askRestore = false;
+    $('import-wrap').hidden = !state.showImport;
+    $('toggle-import').textContent = state.showImport ? 'اخفي الاسترجاع' : 'عندي نسخة أرجعها';
+    $('toggle-import').setAttribute('aria-expanded', state.showImport ? 'true' : 'false');
+    $('restore').textContent = 'استرجع';
+    $('restore').className = 'xp-btn';
+    $('restore-error').hidden = true;
+  });
+  $('restore-text').addEventListener('input', function () {
+    state.askRestore = false;
+    $('restore').textContent = 'استرجع';
+    $('restore').className = 'xp-btn';
+    $('restore-error').hidden = true;
+    $('restore').disabled = !$('restore-text').value.trim();
+  });
+  $('restore').addEventListener('click', function () {
+    var text = $('restore-text').value;
+    if (!text.trim()) return;
+    if (!state.askRestore) {
+      state.askRestore = true;
+      $('restore').textContent = 'أيوه، امسح الموجود وارجع النسخة';
+      $('restore').className = 'xp-btn is-danger';
+      return;
+    }
+    readBackup(text);
+  });
+
+  $('day').max = today;
+  $('day').value = today;
+  setKind('out');
+  renderAll();
+})();
+</script>
+</body>
+</html>
